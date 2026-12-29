@@ -691,7 +691,15 @@ private fun ProjectsPane(
             if (loaded && inside != null && rows.isEmpty()) EmptyFolder(Modifier.weight(1f).fillMaxWidth()) { onFolder(null) }
             if (rows.isNotEmpty()) {
                 val shade = if (settings.homePicture != null) androidx.compose.ui.graphics.Color.Transparent else Am.HomeBg
-                if (wide) ProjectGrid(rows, gridState, shade, below, card, folderCard, cards) else LazyColumn(
+                val layers = !wide && !low && tab == 0 && inside == null && query.isBlank() && chosen.isEmpty() && rows.none { it is ListRow.Dir }
+                if (layers) ProjectCarousel(
+                    rows.mapNotNull { (it as? ListRow.Card)?.info }.sortedBy { it.modified },
+                    thumb = { rememberThumb(it, version, thumbs) },
+                    onOpen = { if (it.damaged) onHistory(it) else onOpen(it.id) },
+                    onHold = { onChosen(setOf(it.id)) },
+                    modifier = Modifier.weight(1f).padding(bottom = below),
+                )
+                else if (wide) ProjectGrid(rows, gridState, shade, below, card, folderCard, cards) else LazyColumn(
                     Modifier.fillMaxSize().scrollShade(listState.canScrollBackward, listState.canScrollForward, depth = 36.dp, color = shade), listState,
                     contentPadding = if (low) PaddingValues(bottom = below) else PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = below),
                 ) {
