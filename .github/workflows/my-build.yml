@@ -18,8 +18,12 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          submodules: recursive
+      - name: Get the libraries
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git submodule init
+          git config submodule.third_party/FFamp.url https://github.com/Comett1225/FFamp.git
+          git submodule update --recursive
       - name: Install the Android SDK
         run: |
           mkdir -p "$ANDROID_HOME/cmdline-tools"
