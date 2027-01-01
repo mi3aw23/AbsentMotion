@@ -19,7 +19,7 @@ index 9ce2566..f30be1f 100644
                      ) { Icon(app.absentmotion.ui.home.HomeIcons.Close, stringResource(R.string.action_close), Modifier.size(22.dp), tint = titleContentColor) }
                      if (title != null) Box(Modifier.padding(horizontal = if (onClose != null) 44.dp else 0.dp).semantics { heading() }) {
 diff --git a/shared/kotlin/app/absentmotion/ui/editor/AddPopup.kt b/shared/kotlin/app/absentmotion/ui/editor/AddPopup.kt
-index a92b443..d4ebd17 100644
+index a92b443..b3a652d 100644
 --- a/shared/kotlin/app/absentmotion/ui/editor/AddPopup.kt
 +++ b/shared/kotlin/app/absentmotion/ui/editor/AddPopup.kt
 @@ -1,5 +1,7 @@
@@ -30,15 +30,19 @@ index a92b443..d4ebd17 100644
  import app.absentmotion.ui.editor.panels.textScale
  import androidx.compose.ui.semantics.clearAndSetSemantics
  import androidx.compose.ui.semantics.contentDescription
-@@ -108,7 +110,7 @@ private val Disc get() = Am.Panel
- @Composable
- fun AddButton(state: EditorState, modifier: Modifier = Modifier) {
+@@ -110,10 +112,10 @@ fun AddButton(state: EditorState, modifier: Modifier = Modifier) {
      val press = remember { MutableInteractionSource() }
--    Box(modifier.size(73.dp).tutorialGuard().clickable(interactionSource = press, indication = null) { state.addOpen = true }, contentAlignment = Alignment.Center) {
-+    Box(modifier.size(73.dp).tutorialGuard().neonButton().clickable(interactionSource = press, indication = null) { state.addOpen = true }, contentAlignment = Alignment.Center) {
+     Box(modifier.size(73.dp).tutorialGuard().clickable(interactionSource = press, indication = null) { state.addOpen = true }, contentAlignment = Alignment.Center) {
          Box(
-             Modifier.size(47.dp).pressScale(press).shadow(4.dp, CircleShape).background(Disc, CircleShape).border(1.8.dp, Am.Accent, CircleShape),
+-            Modifier.size(47.dp).pressScale(press).shadow(4.dp, CircleShape).background(Disc, CircleShape).border(1.8.dp, Am.Accent, CircleShape),
++            Modifier.size(47.dp).pressScale(press).shadow(4.dp, CircleShape).background(Am.Accent, CircleShape).border(2.5.dp, Color.White, CircleShape),
              contentAlignment = Alignment.Center,
+         ) {
+-            Icon(ChromeIcons.Plus, stringResource(R.string.add_layer), Modifier.size(24.dp), tint = Am.Accent)
++            Icon(ChromeIcons.Plus, stringResource(R.string.add_layer), Modifier.size(24.dp), tint = Color.White)
+         }
+         HoldName(stringResource(R.string.add_layer))
+     }
 @@ -220,7 +222,7 @@ private fun TabButton(tab: Tab, active: Boolean, enabled: Boolean, modifier: Mod
      val faded by androidx.compose.animation.animateColorAsState(if (active) Am.Accent else Am.OnDark, Motion.fast(), label = "tab tint")
      val tint = if (rail) faded else if (active) Am.Accent else Am.OnDark
@@ -549,7 +553,7 @@ index 83abe19..b09d283 100644
      }
  }
 diff --git a/shared/kotlin/app/absentmotion/ui/editor/ChromeIcons.kt b/shared/kotlin/app/absentmotion/ui/editor/ChromeIcons.kt
-index 30b3c60..e64c4ba 100644
+index 30b3c60..c9c2ab3 100644
 --- a/shared/kotlin/app/absentmotion/ui/editor/ChromeIcons.kt
 +++ b/shared/kotlin/app/absentmotion/ui/editor/ChromeIcons.kt
 @@ -1,5 +1,9 @@
@@ -562,12 +566,7 @@ index 30b3c60..e64c4ba 100644
  import app.absentmotion.ui.HoldName
  import app.absentmotion.ui.adaptive.deskLayout
  import app.absentmotion.ui.tutorial.tutorialGuard
-@@ -57,21 +61,17 @@ internal fun BarButton(
- ) {
-     Box(
-         modifier.tutorialGuard().alpha(if (enabled) 1f else DimAlpha).then(
--            if (!enabled) Modifier else if (onLongClick == null) Modifier.clickable(onClick = onClick) else Modifier.combinedClickable(onLongClick = onLongClick, onClick = onClick),
-+            if (!enabled) Modifier else if (onLongClick == null) Modifier.neonButton().clickable(onClick = onClick) else Modifier.neonButton().combinedClickable(onLongClick = onLongClick, onClick = onClick),
+@@ -61,17 +65,13 @@ internal fun BarButton(
          ),
          contentAlignment = Alignment.Center,
      ) {
@@ -1146,7 +1145,7 @@ index 1b2c2fe..30cc603 100644
              }
              if (missing && free.isNotEmpty()) {
 diff --git a/shared/kotlin/app/absentmotion/ui/editor/LayerTools.kt b/shared/kotlin/app/absentmotion/ui/editor/LayerTools.kt
-index 7ca4e9c..329e5ae 100644
+index 7ca4e9c..3ec658c 100644
 --- a/shared/kotlin/app/absentmotion/ui/editor/LayerTools.kt
 +++ b/shared/kotlin/app/absentmotion/ui/editor/LayerTools.kt
 @@ -1,5 +1,8 @@
@@ -1200,7 +1199,7 @@ index 7ca4e9c..329e5ae 100644
      Box(
          modifier.tutorialGuard().fillMaxHeight().pressScale(press, TilePress).then(if (enabled) Modifier else Modifier.dimmed()).clip(ToolShape)
 -            .background(if (deskLayout && hovered) Am.Field else Am.Button)
-+            .background(if (active || deskLayout && hovered) Am.Field else Am.Button)
++            .background(if (active || deskLayout && hovered) Am.Field else Color.Transparent)
 +            .border(1.5.dp, if (active) Am.Accent else Color.Transparent, ToolShape)
              .then(if (deskLayout && enabled) Modifier.hoverable(press).pointerHoverIcon(PointerIcon.Hand) else Modifier)
              .then(if (deskLayout && onLongClick != null) Modifier.pointerInput(onLongClick) {
@@ -4351,7 +4350,7 @@ index c6d1427..6a6c206 100644
      ) {
          Text(label, color = if (on) Am.Accent else Am.OnDark, fontSize = 14.sp, maxLines = 1)
 diff --git a/shared/kotlin/app/absentmotion/ui/editor/panels/StyleParts.kt b/shared/kotlin/app/absentmotion/ui/editor/panels/StyleParts.kt
-index be9db7c..b93dce2 100644
+index be9db7c..8db705f 100644
 --- a/shared/kotlin/app/absentmotion/ui/editor/panels/StyleParts.kt
 +++ b/shared/kotlin/app/absentmotion/ui/editor/panels/StyleParts.kt
 @@ -1,5 +1,6 @@
@@ -4361,15 +4360,38 @@ index be9db7c..b93dce2 100644
  import androidx.compose.runtime.remember
  import androidx.compose.foundation.interaction.MutableInteractionSource
  import app.absentmotion.ui.theme.pressShape
-@@ -147,7 +148,7 @@ internal fun PanelSwitch(on: Boolean, modifier: Modifier = Modifier, onChange: (
- 
- @Composable
- internal fun ColourSwatch(argb: Int, size: Dp, modifier: Modifier = Modifier, round: Boolean = false, onClick: (() -> Unit)? = null) {
--    Canvas(modifier.size(size).then(if (onClick != null) Modifier.buttonLabel(colourText(argb)).clickable(onClick = onClick) else Modifier)) { drawColourSwatch(argb, round) }
-+    Canvas(modifier.size(size).then(if (onClick != null) Modifier.buttonLabel(colourText(argb)).neonButton().clickable(onClick = onClick) else Modifier)) { drawColourSwatch(argb, round) }
+@@ -116,14 +117,14 @@ internal fun Modifier.sliderSemantics(value: Float, range: ClosedFloatingPointRa
+ internal fun ThinSlider(
+     value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+     valueRange: ClosedFloatingPointRange<Float> = 0f..1f, onValueChangeFinished: () -> Unit = {},
+-    active: Color = Am.AccentLit, inactive: Color = Am.Well, thumb: Color = active,
++    active: Color = Am.AccentLit, inactive: Color = Am.Well, thumb: Color = Color(0xFF8E8E93),
+ ) {
+     val change by rememberUpdatedState(onValueChange)
+     val finish by rememberUpdatedState(onValueChangeFinished)
+     val span = (valueRange.endInclusive - valueRange.start).takeIf { it > 0f } ?: 1f
+     Canvas(modifier.height(32.dp).alpha(if (enabled) 1f else 0.35f).sliderSemantics(value, valueRange, enabled) { change(it); finish() }.pointerInput(enabled, valueRange) {
+         if (!enabled) return@pointerInput
+-        val r = 6.4.dp.toPx()
++        val r = 11.dp.toPx()
+         fun at(x: Float) = valueRange.start + ((x - r) / (size.width - 2 * r).coerceAtLeast(1f)).coerceIn(0f, 1f) * span
+         awaitEachGesture {
+             val down = awaitFirstDown()
+@@ -133,11 +134,11 @@ internal fun ThinSlider(
+             finish()
+         }
+     }) {
+-        val r = 6.4.dp.toPx()
++        val r = 11.dp.toPx()
+         val y = size.height / 2
+         val x = r + ((value - valueRange.start) / span).coerceIn(0f, 1f) * (size.width - 2 * r)
+-        drawLine(inactive, Offset(r, y), Offset(size.width - r, y), 2.1.dp.toPx(), StrokeCap.Round)
+-        drawLine(active, Offset(r, y), Offset(x, y), 2.1.dp.toPx(), StrokeCap.Round)
++        drawLine(inactive, Offset(r, y), Offset(size.width - r, y), 3.dp.toPx(), StrokeCap.Round)
++        drawLine(active, Offset(r, y), Offset(x, y), 3.dp.toPx(), StrokeCap.Round)
+         drawCircle(thumb, r, Offset(x, y))
+     }
  }
- 
- internal fun DrawScope.drawColourSwatch(argb: Int, round: Boolean) {
 diff --git a/shared/kotlin/app/absentmotion/ui/export/ExportDone.kt b/shared/kotlin/app/absentmotion/ui/export/ExportDone.kt
 index 7f3e282..c916af9 100644
 --- a/shared/kotlin/app/absentmotion/ui/export/ExportDone.kt
