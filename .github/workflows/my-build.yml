@@ -1,4 +1,4 @@
-name: my-apk
+ame: my-apk
 
 on:
   workflow_dispatch:
@@ -24,10 +24,8 @@ jobs:
           git submodule init
           git config submodule.third_party/FFamp.url https://github.com/Comett1225/FFamp.git
           git submodule update --init --recursive
-      - name: Apply UI changes
-        run: |
-          git apply --whitespace=nowarn ui.patch
-          sed -i 's/allWarningsAsErrors.set(true)/allWarningsAsErrors.set(false)/' android/build.gradle.kts
+      - name: Apply the new UI
+        run: git apply --whitespace=nowarn ui.patch
       - name: Install the Android SDK
         run: |
           mkdir -p "$ANDROID_HOME/cmdline-tools"
@@ -40,14 +38,15 @@ jobs:
         run: |
           rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
           echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
-      - name: Make a signing key
-        run: |
-          keytool -genkeypair -keystore my.jks -alias my -keyalg RSA -keysize 2048 -validity 10000 -storepass android123 -keypass android123 -dname "CN=my"
-          printf 'storeFile=my.jks\nstorePassword=android123\nkeyAlias=my\nkeyPassword=android123\n' > signing.properties
       - name: Build Skia
         run: tools/build_skia.sh
+      - name: Create signing key
+        run: |
+          PASS=$(python3 -c 'import secrets; print(secrets.token_hex(16))')
+          /usr/lib/jvm/java-21-openjdk-amd64/bin/keytool -genkeypair -keystore my.keystore -storetype PKCS12 -alias my -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PASS" -keypass "$PASS" -dname "CN=mi3aw23"
+          printf 'storeFile=my.keystore\nstorePassword=%s\nkeyAlias=my\nkeyPassword=%s\n' "$PASS" "$PASS" > signing.properties
       - name: Build APK
-        run: ./gradlew :app:assembleFossRelease -PamTest=true --no-daemon
+        run: ./gradlew :app:assembleFossRelease --no-daemon
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: my-apk
