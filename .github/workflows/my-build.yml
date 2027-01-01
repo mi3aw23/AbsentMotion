@@ -1,4 +1,4 @@
-ame: my-apk
+name: my-apk
 
 on:
   workflow_dispatch:
