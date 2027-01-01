@@ -1146,7 +1146,7 @@ index 1b2c2fe..30cc603 100644
              }
              if (missing && free.isNotEmpty()) {
 diff --git a/shared/kotlin/app/absentmotion/ui/editor/LayerTools.kt b/shared/kotlin/app/absentmotion/ui/editor/LayerTools.kt
-index 7ca4e9c..e25a813 100644
+index 7ca4e9c..329e5ae 100644
 --- a/shared/kotlin/app/absentmotion/ui/editor/LayerTools.kt
 +++ b/shared/kotlin/app/absentmotion/ui/editor/LayerTools.kt
 @@ -1,5 +1,8 @@
@@ -1183,19 +1183,28 @@ index 7ca4e9c..e25a813 100644
  
  internal class Tool(@StringRes val label: Int, val icon: ImageVector, val iconY: Float, val text: String? = null)
  
-@@ -470,9 +473,10 @@ private fun SmallTool(icon: ImageVector, description: String, modifier: Modifier
+@@ -470,9 +473,9 @@ private fun SmallTool(icon: ImageVector, description: String, modifier: Modifier
      val hovered = if (deskLayout) press.collectIsHoveredAsState().value else false
      Box(
          modifier.tutorialGuard().fillMaxHeight().pressScale(press, TilePress).then(if (enabled) Modifier else Modifier.dimmed()).clip(shape)
 -            .background(if (deskLayout && hovered) Am.Field else Am.Button)
-+            .background(if (active || hovered) Am.Field else Am.Button)
-+            .border(1.5.dp, if (active) Am.Accent else Color.Transparent, ToolShape)
++            .background(if (hovered) Am.Field else Am.Button)
              .then(if (deskLayout && enabled) Modifier.hoverable(press).pointerHoverIcon(PointerIcon.Hand) else Modifier)
 -            .then(if (enabled) Modifier.clickable(press, LocalIndication.current, onClick = onClick) else Modifier),
 +            .then(if (enabled) Modifier.neonButton().clickable(press, LocalIndication.current, onClick = onClick) else Modifier),
          contentAlignment = Alignment.Center,
      ) {
          PanelIcon(icon, Am.OnDark, size = iconSize, description = description)
+@@ -486,7 +489,8 @@ internal fun ToolButton(tool: Tool, modifier: Modifier, enabled: Boolean = true,
+     val hovered = if (deskLayout) press.collectIsHoveredAsState().value else false
+     Box(
+         modifier.tutorialGuard().fillMaxHeight().pressScale(press, TilePress).then(if (enabled) Modifier else Modifier.dimmed()).clip(ToolShape)
+-            .background(if (deskLayout && hovered) Am.Field else Am.Button)
++            .background(if (active || deskLayout && hovered) Am.Field else Am.Button)
++            .border(1.5.dp, if (active) Am.Accent else Color.Transparent, ToolShape)
+             .then(if (deskLayout && enabled) Modifier.hoverable(press).pointerHoverIcon(PointerIcon.Hand) else Modifier)
+             .then(if (deskLayout && onLongClick != null) Modifier.pointerInput(onLongClick) {
+                 awaitPointerEventScope {
 @@ -496,15 +500,15 @@ internal fun ToolButton(tool: Tool, modifier: Modifier, enabled: Boolean = true,
                      }
                  }
